@@ -1,0 +1,164 @@
+{% extends 'base.html' %}
+
+{% block title %}Détail réservation #{{ reservation.id }} - Gestion de Résidence{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    
+    <!-- En-tête -->
+    <div class="mb-4">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{% url 'dashboard' %}">Dashboard</a></li>
+                <li class="breadcrumb-item"><a href="{% url 'liste_reservations' %}">Réservations</a></li>
+                <li class="breadcrumb-item active">Réservation #{{ reservation.id }}</li>
+            </ol>
+        </nav>
+        <div class="d-flex justify-content-between align-items-center">
+            <h2><i class="bi bi-calendar-check"></i> Réservation #{{ reservation.id }}</h2>
+            <div>
+                {% if reservation.statut_reservation == 'en_cours' %}
+                <a href="{% url 'checkout_reservation' reservation.pk %}" 
+                   class="btn btn-success"
+                   onclick="return confirm('Confirmer le check-out pour {{ reservation.client.nom_complet }} ?')">
+                    <i class="bi bi-box-arrow-right"></i> Check-out
+                </a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <div class="row">
+        <!-- Informations principales -->
+        <div class="col-md-8">
+            <div class="card mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0"><i class="bi bi-info-circle"></i> Informations générales</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6><i class="bi bi-person"></i> Client</h6>
+                            <p><strong>{{ reservation.client.nom_complet }}</strong></p>
+                            <p class="mb-1">
+                                <i class="bi bi-telephone"></i> {{ reservation.client.numero_telephone }}
+                            </p>
+                            <p class="mb-3">
+                                <i class="bi bi-card-text"></i> {{ reservation.client.numero_cni }}
+                            </p>
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <h6><i class="bi bi-door-closed"></i> Chambre</h6>
+                            <p><strong>Chambre {{ reservation.chambre.numero }}</strong></p>
+                            <p class="mb-1">Type: {{ reservation.chambre.type_chambre }}</p>
+                            <p class="mb-3">Prix/jour: {{ reservation.chambre.prix_journalier|floatformat:0 }} FCFA</p>
+                        </div>
+                    </div>
+                    
+                    <hr>
+                    
+                    <div class="row">
+                        <div class="col-md-4">
+                            <h6><i class="bi bi-calendar-event"></i> Dates</h6>
+                            <p class="mb-1"><strong>Arrivée:</strong> {{ reservation.date_arrivee|date:"d/m/Y" }}</p>
+                            <p class="mb-1"><strong>Départ:</strong> {{ reservation.date_depart|date:"d/m/Y" }}</p>
+                            <p><strong>Durée:</strong> {{ reservation.nombre_jours }} jour(s)</p>
+                        </div>
+                        
+                        <div class="col-md-4">
+                            <h6><i class="bi bi-tag"></i> Statuts</h6>
+                            <p class="mb-1">
+                                <strong>Réservation:</strong>
+                                {% if reservation.statut_reservation == 'en_cours' %}
+                                    <span class="badge bg-primary">En cours</span>
+                                {% elif reservation.statut_reservation == 'terminee' %}
+                                    <span class="badge bg-success">Terminée</span>
+                                {% else %}
+                                    <span class="badge bg-secondary">Annulée</span>
+                                {% endif %}
+                            </p>
+                            <p>
+                                <strong>Paiement:</strong>
+                                {% if reservation.statut_paiement == 'solde' %}
+                                    <span class="badge bg-success">Soldé</span>
+                                {% elif reservation.statut_paiement == 'avance' %}
+                                    <span class="badge bg-warning text-dark">Avance</span>
+                                {% else %}
+                                    <span class="badge bg-danger">Non payé</span>
+                                {% endif %}
+                            </p>
+                        </div>
+                        
+                        <div class="col-md-4">
+                            <h6><i class="bi bi-clock"></i> Dates système</h6>
+                            <p class="mb-1 text-muted small">Créée le: {{ reservation.date_creation|date:"d/m/Y H:i" }}</p>
+                            <p class="text-muted small">Modifiée le: {{ reservation.date_modification|date:"d/m/Y H:i" }}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Historique des paiements (si implémenté plus tard) -->
+            <div class="card">
+                <div class="card-header bg-secondary text-white">
+                    <h6 class="mb-0"><i class="bi bi-clock-history"></i> Historique</h6>
+                </div>
+                <div class="card-body">
+                    <p class="text-muted mb-0">Aucun historique de paiement supplémentaire.</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Carte financière -->
+        <div class="col-md-4">
+            <div class="card mb-4">
+                <div class="card-header bg-success text-white">
+                    <h6 class="mb-0"><i class="bi bi-cash"></i> Détails financiers</h6>
+                </div>
+                <div class="card-body">
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>Prix total:</span>
+                        <strong>{{ reservation.prix_total|floatformat:0 }} FCFA</strong>
+                    </div>
+                    <div class="d-flex justify-content-between mb-2 text-success">
+                        <span>Montant versé:</span>
+                        <strong>{{ reservation.montant_verse|floatformat:0 }} FCFA</strong>
+                    </div>
+                    <hr>
+                    <div class="d-flex justify-content-between">
+                        <span><strong>Restant à payer:</strong></span>
+                        <strong class="{% if reservation.montant_restant > 0 %}text-danger{% else %}text-success{% endif %}">
+                            {{ reservation.montant_restant|floatformat:0 }} FCFA
+                        </strong>
+                    </div>
+                    
+                    {% if reservation.montant_restant > 0 and reservation.statut_reservation == 'en_cours' %}
+                    <hr>
+                    <p class="text-muted small mb-2">Le client doit encore payer {{ reservation.montant_restant|floatformat:0 }} FCFA</p>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <div class="card bg-light">
+                <div class="card-body">
+                    <h6><i class="bi bi-lightbulb"></i> Actions rapides</h6>
+                    <div class="d-grid gap-2">
+                        {% if reservation.statut_reservation == 'en_cours' %}
+                        <a href="{% url 'checkout_reservation' reservation.pk %}" 
+                           class="btn btn-success btn-sm"
+                           onclick="return confirm('Confirmer le check-out ?')">
+                            <i class="bi bi-box-arrow-right"></i> Effectuer le check-out
+                        </a>
+                        {% endif %}
+                        <a href="{% url 'liste_reservations' %}" class="btn btn-secondary btn-sm">
+                            <i class="bi bi-arrow-left"></i> Retour à la liste
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+</div>
+{% endblock %}

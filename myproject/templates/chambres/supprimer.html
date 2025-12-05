@@ -1,0 +1,66 @@
+{% extends 'base.html' %}
+
+{% block title %}Supprimer chambre - Gestion de Résidence{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    
+    <!-- En-tête -->
+    <div class="mb-4">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{% url 'dashboard' %}">Dashboard</a></li>
+                <li class="breadcrumb-item"><a href="{% url 'liste_chambres' %}">Chambres</a></li>
+                <li class="breadcrumb-item active">Supprimer chambre</li>
+            </ol>
+        </nav>
+    </div>
+    
+    <!-- Confirmation -->
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card border-danger">
+                <div class="card-header bg-danger text-white">
+                    <h5 class="mb-0"><i class="bi bi-exclamation-triangle"></i> Confirmer la suppression</h5>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-warning">
+                        <i class="bi bi-exclamation-triangle"></i>
+                        <strong>Attention !</strong> Cette action est irréversible.
+                    </div>
+                    
+                    <p>Êtes-vous sûr de vouloir supprimer cette chambre ?</p>
+                    
+                    <div class="card bg-light mb-3">
+                        <div class="card-body">
+                            <h6><i class="bi bi-door-closed"></i> Chambre {{ chambre.numero }}</h6>
+                            <p class="mb-1"><strong>Type :</strong> {{ chambre.type_chambre }}</p>
+                            <p class="mb-1"><strong>Prix/jour :</strong> {{ chambre.prix_journalier|floatformat:0 }} FCFA</p>
+                            <p class="mb-0"><strong>Statut :</strong> {{ chambre.get_statut_display }}</p>
+                        </div>
+                    </div>
+                    
+                    {% if chambre.statut == 'occupee' %}
+                    <div class="alert alert-danger">
+                        <i class="bi bi-exclamation-circle"></i>
+                        Cette chambre est actuellement <strong>occupée</strong>.
+                        La suppression supprimera également les réservations associées.
+                    </div>
+                    {% endif %}
+                    
+                    <form method="post" class="d-flex justify-content-between mt-4">
+                        {% csrf_token %}
+                        <a href="{% url 'liste_chambres' %}" class="btn btn-secondary">
+                            <i class="bi bi-arrow-left"></i> Annuler
+                        </a>
+                        <button type="submit" class="btn btn-danger">
+                            <i class="bi bi-trash"></i> Confirmer la suppression
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+</div>
+{% endblock %}

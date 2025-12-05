@@ -1,0 +1,110 @@
+{% extends 'base.html' %}
+
+{% block title %}Réservations - Gestion de Résidence{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    
+    <!-- En-tête -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2><i class="bi bi-calendar-check"></i> Gestion des réservations</h2>
+            <p class="text-muted mb-0">Liste de toutes les réservations</p>
+        </div>
+        <a href="{% url 'nouvelle_reservation' %}" class="btn btn-primary">
+            <i class="bi bi-plus-circle"></i> Nouvelle réservation
+        </a>
+    </div>
+    
+    <!-- Tableau des réservations -->
+    <div class="card">
+        <div class="card-header bg-primary text-white">
+            <h5 class="mb-0"><i class="bi bi-list"></i> Liste des réservations ({{ reservations.count }})</h5>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>ID</th>
+                            <th>Client</th>
+                            <th>Téléphone</th>
+                            <th>Chambre</th>
+                            <th>Arrivée</th>
+                            <th>Départ</th>
+                            <th>Jours</th>
+                            <th>Prix total</th>
+                            <th>Versé</th>
+                            <th>Restant</th>
+                            <th>Paiement</th>
+                            <th>Statut</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for reservation in reservations %}
+                        <tr>
+                            <td><strong>#{{ reservation.id }}</strong></td>
+                            <td>{{ reservation.client.nom_complet }}</td>
+                            <td>{{ reservation.client.numero_telephone }}</td>
+                            <td>
+                                <span class="badge bg-secondary">{{ reservation.chambre.numero }}</span>
+                            </td>
+                            <td>{{ reservation.date_arrivee|date:"d/m/Y" }}</td>
+                            <td>{{ reservation.date_depart|date:"d/m/Y" }}</td>
+                            <td>{{ reservation.nombre_jours }}</td>
+                            <td><strong>{{ reservation.prix_total|floatformat:0 }}</strong></td>
+                            <td class="text-success">{{ reservation.montant_verse|floatformat:0 }}</td>
+                            <td class="text-danger"><strong>{{ reservation.montant_restant|floatformat:0 }}</strong></td>
+                            <td>
+                                {% if reservation.statut_paiement == 'solde' %}
+                                    <span class="badge bg-success">Soldé</span>
+                                {% elif reservation.statut_paiement == 'avance' %}
+                                    <span class="badge bg-warning text-dark">Avance</span>
+                                {% else %}
+                                    <span class="badge bg-danger">Non payé</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if reservation.statut_reservation == 'en_cours' %}
+                                    <span class="badge bg-primary">En cours</span>
+                                {% elif reservation.statut_reservation == 'terminee' %}
+                                    <span class="badge bg-success">Terminée</span>
+                                {% else %}
+                                    <span class="badge bg-secondary">Annulée</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <div class="btn-group btn-group-sm">
+                                    <a href="{% url 'detail_reservation' reservation.pk %}" 
+                                       class="btn btn-outline-primary" 
+                                       title="Voir détails">
+                                        <i class="bi bi-eye"></i>
+                                    </a>
+                                    {% if reservation.statut_reservation == 'en_cours' %}
+                                    <a href="{% url 'checkout_reservation' reservation.pk %}" 
+                                       class="btn btn-outline-success" 
+                                       title="Check-out"
+                                       onclick="return confirm('Confirmer le check-out ?')">
+                                        <i class="bi bi-box-arrow-right"></i>
+                                    </a>
+                                    {% endif %}
+                                </div>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="13" class="text-center text-muted py-4">
+                                <i class="bi bi-inbox" style="font-size: 40px;"></i>
+                                <p class="mb-0 mt-2">Aucune réservation enregistrée</p>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    
+</div>
+{% endblock %}

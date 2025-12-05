@@ -1,0 +1,106 @@
+{% extends 'base.html' %}
+
+{% block title %}Clients - Gestion de Résidence{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    
+    <!-- En-tête -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2><i class="bi bi-people"></i> Gestion des clients</h2>
+            <p class="text-muted mb-0">Liste de tous les clients enregistrés</p>
+        </div>
+        <a href="{% url 'nouveau_client' %}" class="btn btn-primary">
+            <i class="bi bi-plus-circle"></i> Nouveau client
+        </a>
+    </div>
+    
+    <!-- Barre de recherche -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <form method="get" class="row g-3">
+                <div class="col-md-10">
+                    <input type="text" 
+                           name="search" 
+                           class="form-control" 
+                           placeholder="Rechercher par nom, téléphone ou CNI..."
+                           value="{{ search }}">
+                </div>
+                <div class="col-md-2">
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="bi bi-search"></i> Rechercher
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <!-- Tableau des clients -->
+    <div class="card">
+        <div class="card-header bg-primary text-white">
+            <h5 class="mb-0"><i class="bi bi-list"></i> Liste des clients ({{ clients.count }})</h5>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>ID</th>
+                            <th>Nom complet</th>
+                            <th>Téléphone</th>
+                            <th>CNI</th>
+                            <th>Email</th>
+                            <th>Réservations</th>
+                            <th>Date d'inscription</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for client in clients %}
+                        <tr>
+                            <td><strong>#{{ client.id }}</strong></td>
+                            <td>{{ client.nom_complet }}</td>
+                            <td>{{ client.numero_telephone }}</td>
+                            <td>{{ client.numero_cni }}</td>
+                            <td>{{ client.email|default:"-" }}</td>
+                            <td>
+                                <span class="badge bg-info">{{ client.nombre_reservations }}</span>
+                            </td>
+                            <td>{{ client.date_inscription|date:"d/m/Y H:i" }}</td>
+                            <td>
+                                <div class="btn-group btn-group-sm">
+                                    <a href="{% url 'modifier_client' client.pk %}" 
+                                       class="btn btn-outline-warning" 
+                                       title="Modifier">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+                                    <a href="{% url 'supprimer_client' client.pk %}" 
+                                       class="btn btn-outline-danger" 
+                                       title="Supprimer">
+                                        <i class="bi bi-trash"></i>
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="8" class="text-center text-muted py-4">
+                                <i class="bi bi-inbox" style="font-size: 40px;"></i>
+                                <p class="mb-0 mt-2">Aucun client trouvé</p>
+                                {% if search %}
+                                    <a href="{% url 'liste_clients' %}" class="btn btn-sm btn-primary mt-2">
+                                        Afficher tous les clients
+                                    </a>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    
+</div>
+{% endblock %}

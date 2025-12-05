@@ -1,0 +1,195 @@
+{% extends 'base.html' %}
+
+{% block title %}Nouvelle réservation - Gestion de Résidence{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    
+    <!-- En-tête -->
+    <div class="mb-4">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{% url 'dashboard' %}">Dashboard</a></li>
+                <li class="breadcrumb-item"><a href="{% url 'liste_reservations' %}">Réservations</a></li>
+                <li class="breadcrumb-item active">Nouvelle réservation</li>
+            </ol>
+        </nav>
+        <h2><i class="bi bi-calendar-plus"></i> Nouvelle réservation</h2>
+    </div>
+    
+    <!-- Formulaire -->
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">Informations de la réservation</h5>
+                </div>
+                <div class="card-body">
+                    <form method="post" id="formReservation">
+                        {% csrf_token %}
+                        
+                        {% if not form.fields.client.queryset.exists %}
+                            <div class="alert alert-warning">
+                                <i class="bi bi-exclamation-triangle"></i>
+                                <strong>Aucun client enregistré.</strong><br>
+                                Veuillez d'abord <a href="{% url 'nouveau_client' %}">ajouter un client</a>.
+                            </div>
+                        {% elif not form.fields.chambre.queryset.exists %}
+                            <div class="alert alert-warning">
+                                <i class="bi bi-exclamation-triangle"></i>
+                                <strong>Aucune chambre disponible.</strong><br>
+                                Toutes les chambres sont occupées.
+                            </div>
+                        {% else %}
+                        
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="{{ form.client.id_for_label }}" class="form-label">
+                                    {{ form.client.label }}
+                                </label>
+                                {{ form.client }}
+                                {% if form.client.errors %}
+                                    <div class="text-danger">{{ form.client.errors }}</div>
+                                {% endif %}
+                            </div>
+                            
+                            <div class="col-md-6 mb-3">
+                                <label for="{{ form.chambre.id_for_label }}" class="form-label">
+                                    {{ form.chambre.label }}
+                                </label>
+                                {{ form.chambre }}
+                                {% if form.chambre.errors %}
+                                    <div class="text-danger">{{ form.chambre.errors }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="{{ form.date_arrivee.id_for_label }}" class="form-label">
+                                    {{ form.date_arrivee.label }}
+                                </label>
+                                {{ form.date_arrivee }}
+                                {% if form.date_arrivee.errors %}
+                                    <div class="text-danger">{{ form.date_arrivee.errors }}</div>
+                                {% endif %}
+                            </div>
+                            
+                            <div class="col-md-6 mb-3">
+                                <label for="{{ form.date_depart.id_for_label }}" class="form-label">
+                                    {{ form.date_depart.label }}
+                                </label>
+                                {{ form.date_depart }}
+                                {% if form.date_depart.errors %}
+                                    <div class="text-danger">{{ form.date_depart.errors }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        
+                        <!-- Calcul automatique du prix -->
+                        <div class="alert alert-info" id="prixCalcule" style="display: none;">
+                            <div class="row">
+                                <div class="col-md-4">
+                                    <strong>Nombre de jours :</strong> <span id="nombreJours">-</span>
+                                </div>
+                                <div class="col-md-4">
+                                    <strong>Prix/jour :</strong> <span id="prixJournalier">-</span> FCFA
+                                </div>
+                                <div class="col-md-4">
+                                    <strong>Prix total :</strong> <span id="prixTotal" class="text-primary fs-5">-</span> FCFA
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="{{ form.montant_verse.id_for_label }}" class="form-label">
+                                {{ form.montant_verse.label }}
+                            </label>
+                            {{ form.montant_verse }}
+                            {% if form.montant_verse.errors %}
+                                <div class="text-danger">{{ form.montant_verse.errors }}</div>
+                            {% endif %}
+                            <div class="form-text">Laisser à 0 si aucun paiement n'est effectué maintenant</div>
+                        </div>
+                        
+                        {% if form.non_field_errors %}
+                            <div class="alert alert-danger">
+                                {{ form.non_field_errors }}
+                            </div>
+                        {% endif %}
+                        
+                        <div class="d-flex justify-content-between">
+                            <a href="{% url 'liste_reservations' %}" class="btn btn-secondary">
+                                <i class="bi bi-arrow-left"></i> Retour
+                            </a>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-check-circle"></i> Enregistrer la réservation
+                            </button>
+                        </div>
+                        
+                        {% endif %}
+                    </form>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header bg-info text-white">
+                    <h6 class="mb-0"><i class="bi bi-info-circle"></i> Informations</h6>
+                </div>
+                <div class="card-body">
+                    <p><strong>Comment ça marche :</strong></p>
+                    <ol>
+                        <li>Sélectionner le client</li>
+                        <li>Choisir une chambre libre</li>
+                        <li>Définir les dates</li>
+                        <li>Le prix se calcule automatiquement</li>
+                        <li>Optionnel : entrer le montant versé</li>
+                    </ol>
+                    <hr>
+                    <p class="text-muted small mb-0">
+                        <i class="bi bi-lightbulb"></i> La chambre sera automatiquement marquée comme "Occupée" et une entrée en caisse sera créée si un montant est versé.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Calcul automatique du prix
+    function calculerPrix() {
+        const chambreId = document.getElementById('{{ form.chambre.id_for_label }}').value;
+        const dateArrivee = document.getElementById('{{ form.date_arrivee.id_for_label }}').value;
+        const dateDepart = document.getElementById('{{ form.date_depart.id_for_label }}').value;
+        
+        if (chambreId && dateArrivee && dateDepart) {
+            fetch(`{% url 'calculer_prix' %}?chambre_id=${chambreId}&date_arrivee=${dateArrivee}&date_depart=${dateDepart}`)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        document.getElementById('nombreJours').textContent = data.nombre_jours;
+                        document.getElementById('prixJournalier').textContent = data.prix_journalier.toLocaleString('fr-FR');
+                        document.getElementById('prixTotal').textContent = data.prix_total.toLocaleString('fr-FR');
+                        document.getElementById('prixCalcule').style.display = 'block';
+                    } else {
+                        document.getElementById('prixCalcule').style.display = 'none';
+                    }
+                })
+                .catch(error => {
+                    console.error('Erreur:', error);
+                    document.getElementById('prixCalcule').style.display = 'none';
+                });
+        }
+    }
+    
+    // Écouter les changements
+    document.getElementById('{{ form.chambre.id_for_label }}')?.addEventListener('change', calculerPrix);
+    document.getElementById('{{ form.date_arrivee.id_for_label }}')?.addEventListener('change', calculerPrix);
+    document.getElementById('{{ form.date_depart.id_for_label }}')?.addEventListener('change', calculerPrix);
+</script>
+{% endblock %}

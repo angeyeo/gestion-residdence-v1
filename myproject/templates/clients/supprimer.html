@@ -1,0 +1,66 @@
+{% extends 'base.html' %}
+
+{% block title %}Supprimer client - Gestion de Résidence{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    
+    <!-- En-tête -->
+    <div class="mb-4">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{% url 'dashboard' %}">Dashboard</a></li>
+                <li class="breadcrumb-item"><a href="{% url 'liste_clients' %}">Clients</a></li>
+                <li class="breadcrumb-item active">Supprimer client</li>
+            </ol>
+        </nav>
+    </div>
+    
+    <!-- Confirmation -->
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card border-danger">
+                <div class="card-header bg-danger text-white">
+                    <h5 class="mb-0"><i class="bi bi-exclamation-triangle"></i> Confirmer la suppression</h5>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-warning">
+                        <i class="bi bi-exclamation-triangle"></i>
+                        <strong>Attention !</strong> Cette action est irréversible.
+                    </div>
+                    
+                    <p>Êtes-vous sûr de vouloir supprimer ce client ?</p>
+                    
+                    <div class="card bg-light mb-3">
+                        <div class="card-body">
+                            <h6><i class="bi bi-person"></i> {{ client.nom_complet }}</h6>
+                            <p class="mb-1"><strong>Téléphone :</strong> {{ client.numero_telephone }}</p>
+                            <p class="mb-1"><strong>CNI :</strong> {{ client.numero_cni }}</p>
+                            <p class="mb-0"><strong>Réservations :</strong> {{ client.nombre_reservations }}</p>
+                        </div>
+                    </div>
+                    
+                    {% if client.nombre_reservations > 0 %}
+                    <div class="alert alert-danger">
+                        <i class="bi bi-exclamation-circle"></i>
+                        Ce client a <strong>{{ client.nombre_reservations }} réservation(s)</strong> enregistrée(s).
+                        La suppression supprimera également toutes ses réservations associées.
+                    </div>
+                    {% endif %}
+                    
+                    <form method="post" class="d-flex justify-content-between mt-4">
+                        {% csrf_token %}
+                        <a href="{% url 'liste_clients' %}" class="btn btn-secondary">
+                            <i class="bi bi-arrow-left"></i> Annuler
+                        </a>
+                        <button type="submit" class="btn btn-danger">
+                            <i class="bi bi-trash"></i> Confirmer la suppression
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+</div>
+{% endblock %}
